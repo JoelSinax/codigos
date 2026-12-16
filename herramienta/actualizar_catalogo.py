@@ -116,7 +116,7 @@ def main():
     (dist / 'catalogo.json').write_text(cjson, encoding='utf-8')
     sw = (HERE / 'sw_template.js').read_text(encoding='utf-8').replace('__VERSION__', cat['version'])
     (dist / 'sw.js').write_text(sw, encoding='utf-8')
-    for f in ('manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'):
+    for f in ('manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'zxing.min.js'):
         shutil.copy(HERE / f, dist / f)
     prev = tpl.replace('<!--PWA_LINKS-->', '').replace('<!--DATA-->', '<script>window.CATALOGO=' + cjson.replace('</', '<\\/') + ';</script>')
     (out / 'vista_previa.html').write_text(prev, encoding='utf-8')

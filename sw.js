@@ -1,6 +1,6 @@
 // Service worker: guarda la app y el catálogo en el teléfono para usarla sin internet.
-const V = 'sb-codigos-202612161145';
-const SHELL = ['./', './index.html', './catalogo.json', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'sb-codigos-202612161206';
+const SHELL = ['./', './index.html', './catalogo.json', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './zxing.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

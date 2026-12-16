@@ -36,14 +36,18 @@ h1{margin:8px 0 12px;font-size:26px;line-height:1.1}
 .find select:disabled{opacity:.55}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .qwrap{position:relative}
+#scan{height:48px;border:0;border-radius:10px;background:var(--acc);color:#111;font-weight:700;font-size:15px;display:none;align-items:center;gap:6px;padding:0 14px}
+#scan.ok{display:flex}
+@media(max-width:360px){#scan span{display:none}}
 #clr{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:8px;background:#eceef0;color:#111;font-size:18px;display:none}
 </style>
 <header>
   <div class="brand"><div class="logo">SINAX <span>·</span> BEKAX</div><div id="net">En línea</div></div>
   <h1>Códigos de barras</h1>
   <div class="find">
-    <div class="qwrap"><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="UPC, código SAP o descripción" aria-label="Buscar producto"><button id="clr" aria-label="Borrar búsqueda">✕</button></div>
+    <div class="qrow"><div class="qwrap"><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="UPC, SAP o descripción" aria-label="Buscar producto"><button id="clr" aria-label="Borrar búsqueda">✕</button></div><button id="scan" aria-label="Escanear código de barras con la cámara"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg><span>Escanear</span></button></div>
     <div class="row2">
       <select id="marca" aria-label="Marca"><option value="">Todas las marcas</option></select>
       <select id="prod" aria-label="Producto de la marca" disabled><option value="">Elige primero una marca</option></select>
@@ -91,6 +95,15 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
 #full.rot svg{width:92vh;max-height:none;transform:rotate(90deg)}
 #fx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;height:44px;padding:0 16px;border:0;border-radius:10px;background:#111214;color:#fff;font-weight:700;z-index:2}
 #full p{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#5d6168;font-size:13px;margin:0}
+#cam{position:fixed;inset:0;z-index:35;background:#000;display:none}
+#cam.on{display:block}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .frame{position:absolute;left:8%;right:8%;top:32%;height:22%;border:3px solid var(--acc);border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+#cam .frame i{position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--acc);opacity:.85}
+#camMsg{position:absolute;top:calc(18px + env(safe-area-inset-top));left:16px;right:16px;margin:0;color:#fff;text-align:center;font-weight:600;font-size:17px}
+#cam .cbar{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#cam .cbar button{height:52px;border:0;border-radius:12px;font-weight:700;font-size:16px}
+#torch{display:none}#torch.ok{display:block}#cam .cbar:not(:has(#torch.ok)) #camX{grid-column:1/-1}#torch.on{background:var(--acc)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111214;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none}
 </style>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Etiqueta del producto">
@@ -111,6 +124,12 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
   </div>
 </div>
 <div id="full" aria-label="Código en pantalla completa"><button id="fx" aria-label="Salir">✕ Salir</button><svg id="fBar"></svg><p>Sube el brillo de tu pantalla · toca el código para girarlo</p></div>
+<div id="cam" role="dialog" aria-modal="true" aria-label="Escanear código de barras">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="frame"><i></i></div>
+  <p id="camMsg">Apunta la cámara al código de barras</p>
+  <div class="cbar"><button id="torch" class="b2">Linterna</button><button id="camX" class="b1">Cancelar</button></div>
+</div>
 <div id="toast"></div>
 
 <style>
@@ -194,7 +213,7 @@ function open(x){
 function closeAll(){$('full').classList.remove('on','rot');$('sheet').classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}}
 $('bClose').onclick=()=>{closeAll();try{if(history.state&&history.state.s)history.back()}catch(e){}};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('bClose').onclick()};
-window.addEventListener('popstate',()=>{if($('full').classList.contains('on')){$('full').classList.remove('on','rot');if(wake){wake.release().catch(()=>{});wake=null}}else closeAll()});
+window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;if(pend){const h=pend;pend=null;open(h)}return}if($('cam').classList.contains('on')){stopScan();return}if($('full').classList.contains('on')){$('full').classList.remove('on','rot');if(wake){wake.release().catch(()=>{});wake=null}}else closeAll()});
 $('bFull').onclick=async()=>{
   draw($('fBar'),cur,true);$('full').classList.add('on');
   try{history.pushState({f:1},'')}catch(e){}
@@ -203,7 +222,7 @@ $('bFull').onclick=async()=>{
 };
 $('full').onclick=e=>{if(e.target.closest('#fx')){history.back();return}$('full').classList.toggle('rot')};
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.upc);toast('UPC copiado')}catch(e){toast('UPC: '+cur.upc)}};
-function toast(t){const T=$('toast');T.textContent=t;T.style.display='block';clearTimeout(T._t);T._t=setTimeout(()=>T.style.display='none',1800)}
+function toast(t,ms){const T=$('toast');T.textContent=t;T.style.display='block';clearTimeout(T._t);T._t=setTimeout(()=>T.style.display='none',ms||1800)}
 
 let deb;$('q').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{shown=60;render()},120)});
 $('clr').onclick=()=>{$('q').value='';shown=60;render();$('q').focus()};
@@ -217,6 +236,78 @@ $('prod').onchange=()=>{const P=$('prod');if(P.value!==''){open(P._its[+P.value]
 
 function net(){const on=navigator.onLine;$('net').textContent=on?'En línea':'Sin conexión';$('net').classList.toggle('off',!on)}
 addEventListener('online',net);addEventListener('offline',net);net();
+
+
+/* ---- Escáner con cámara ---- */
+const canCam=!window.CATALOGO&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext;
+if(canCam)$('scan').classList.add('ok');
+let stream=null,reader=null,nat=null,raf=0,busy=false,skipPop=false,pend=null;
+function upcE2A(e){ // UPC-E (8 dígitos) a UPC-A
+  const d=e.slice(1,7),ns=e[0],ck=e[7];let m;
+  const l=d[5];
+  if('012'.includes(l))m=d.slice(0,2)+l+'0000'+d.slice(2,5);
+  else if(l==='3')m=d.slice(0,3)+'00000'+d.slice(3,5);
+  else if(l==='4')m=d.slice(0,4)+'00000'+d[4];
+  else m=d.slice(0,5)+'0000'+l;
+  return ns+m+ck;
+}
+function loadZX(){return new Promise((ok,ko)=>{if(window.ZXing)return ok();const t=document.createElement('script');t.src='zxing.min.js';t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
+async function startScan(){
+  $('camMsg').textContent='Apunta la cámara al código de barras';
+  $('cam').classList.add('on');busy=false;
+  try{history.pushState({c:1},'')}catch(e){}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){$('camMsg').textContent='No hay permiso para usar la cámara. Actívalo en la configuración del navegador.';return}
+  const v=$('vid');v.srcObject=stream;try{await v.play()}catch(e){}
+  try{const tr=stream.getVideoTracks()[0],c=tr.getCapabilities?tr.getCapabilities():{};$('torch').classList.toggle('ok',!!c.torch)}catch(e){}
+  let fmts=[];
+  try{if('BarcodeDetector' in window)fmts=await BarcodeDetector.getSupportedFormats()}catch(e){}
+  const want=['ean_13','ean_8','upc_a','upc_e','itf','code_128'].filter(f=>fmts.includes(f));
+  if(want.length>=4){
+    nat=new BarcodeDetector({formats:want});
+    const tick=async()=>{if(!stream)return;try{const r=await nat.detect(v);if(r&&r.length)return found(r[0].rawValue)}catch(e){}raf=setTimeout(tick,120)};tick();
+  }else{
+    try{await loadZX()}catch(e){$('camMsg').textContent='No se pudo cargar el lector. Ábrela una vez con internet.';return}
+    const H=new Map(),F=ZXing.BarcodeFormat;
+    H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.ITF,F.CODE_128]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    reader=new ZXing.MultiFormatReader();reader.setHints(H);
+    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    const tick=()=>{
+      if(!stream||!reader)return;
+      const w=v.videoWidth,h=v.videoHeight;
+      if(w&&h){const k=Math.min(1,1280/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);cx.drawImage(v,0,0,cv.width,cv.height);
+        try{const bb=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)));const r=reader.decode(bb);if(r)return found(r.getText())}catch(e){}}
+      raf=setTimeout(tick,150)};
+    tick();
+  }
+}
+function stopScan(){
+  clearTimeout(raf);nat=null;
+  reader=null;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  $('vid').srcObject=null;$('torch').classList.remove('on');$('cam').classList.remove('on');
+}
+function found(raw){
+  if(busy)return;busy=true;
+  let c=String(raw).replace(/\D/g,'');
+  if(c.length===8&&!ITEMS.some(x=>x.upc===c)&&/^[01]/.test(c))c=upcE2A(c);
+  const cz=c.replace(/^0+/,'');
+  const hits=ITEMS.filter(x=>x.u===cz);
+  try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  stopScan();
+  $('marca').value='';$('marca').onchange();
+  $('q').value=c;shown=60;render();
+  const one=hits.length===1?hits[0]:null;
+  let viaPop=false;
+  try{if(history.state&&history.state.c){skipPop=true;pend=one;viaPop=true;history.back()}}catch(e){}
+  if(one&&!viaPop)open(one);
+  if(!hits.length)toast('El código '+c+' no está en el catálogo',3500);
+  else if(hits.length>1)toast(hits.length+' códigos SAP con este UPC: elige uno',3000);
+}
+$('scan').onclick=startScan;
+$('camX').onclick=()=>{stopScan();try{if(history.state&&history.state.c)history.back()}catch(e){}};
+$('torch').onclick=async()=>{try{const tr=stream.getVideoTracks()[0],on=!$('torch').classList.contains('on');await tr.applyConstraints({advanced:[{torch:on}]});$('torch').classList.toggle('on',on)}catch(e){toast('Linterna no disponible')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)$('camX').onclick()});
 
 const KEY='sb_catalogo';
 async function load(){
