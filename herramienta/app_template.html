@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Códigos de barras Sinax Bekax</title>
+<meta name="claude:search" content="App móvil para consultar el código de barras de cada producto del catálogo. Se busca por UPC, código SAP, marca o descripción y se muestra una etiqueta con el código de barras y sus números. Funciona como catálogo de bolsillo para representantes de campo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Códigos SB">
+<!--PWA_LINKS-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5d6168,#a2a7ae);--line:light-dark(#d3d5d9,#2d3034);--acc:#ff4f00;--top:#111214}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-weight:800;font-size:15px;letter-spacing:.02em}
+.logo span{color:var(--acc)}
+#net{font-size:12px;padding:3px 10px;border-radius:99px;background:#2a2c30;white-space:nowrap}
+#net.off{background:var(--acc);color:#111}
+h1{margin:8px 0 12px;font-size:26px;line-height:1.1}
+.find{display:grid;gap:8px}
+.find input,.find select{width:100%;height:48px;border-radius:10px;border:0;padding:0 14px;font-size:16px;background:#fff;color:#111}
+.find select:disabled{opacity:.55}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}}
+.qwrap{position:relative}
+#clr{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:8px;background:#eceef0;color:#111;font-size:18px;display:none}
+</style>
+<header>
+  <div class="brand"><div class="logo">SINAX <span>·</span> BEKAX</div><div id="net">En línea</div></div>
+  <h1>Códigos de barras</h1>
+  <div class="find">
+    <div class="qwrap"><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="UPC, código SAP o descripción" aria-label="Buscar producto"><button id="clr" aria-label="Borrar búsqueda">✕</button></div>
+    <div class="row2">
+      <select id="marca" aria-label="Marca"><option value="">Todas las marcas</option></select>
+      <select id="prod" aria-label="Producto de la marca" disabled><option value="">Elige primero una marca</option></select>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+#info{font-size:14px;color:var(--mute);margin:2px 4px 10px}
+#list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.it:focus-visible{outline:3px solid var(--acc)}
+.it b{font-weight:600;font-size:15px;line-height:1.3}
+.it small{grid-column:1;color:var(--mute);font-size:13px}
+.it i{grid-row:1/3;grid-column:2;font-style:normal;color:var(--acc);font-size:22px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--acc);color:#111;margin-left:6px;vertical-align:1px}
+.more{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);margin-top:6px;font-weight:600}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;color:var(--mute)}
+.empty b{color:var(--ink)}
+</style>
+<main>
+  <div id="info">Cargando catálogo…</div>
+  <div id="list"></div>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.lab{background:#fff;color:#111;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto}
+@media(min-width:700px){#sheet{align-items:center}.lab{border-radius:18px}}
+.lab .mk{font-size:13px;font-weight:700;color:#5d6168;letter-spacing:.02em}
+.lab h2{margin:4px 0 12px;font-size:19px;line-height:1.25}
+.bc{border:1.5px dashed #c9ccd1;border-radius:12px;padding:14px 10px;text-align:center}
+.bc svg{width:100%;height:auto;max-height:46vh;display:block}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 2px;font-size:15px}
+.kv dt{color:#5d6168}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.acts button{height:48px;border-radius:10px;border:0;font-weight:700;font-size:15px}
+.b1{background:#111214;color:#fff}.b2{background:#eceef0;color:#111}
+.acts .wide{grid-column:1/-1;background:var(--acc);color:#111}
+#full{position:fixed;inset:0;z-index:30;background:#fff;display:none;align-items:center;justify-content:center;padding:16px}
+#full.on{display:flex}
+#full svg{width:100%;height:auto;max-height:80vh}
+#full.rot svg{width:92vh;max-height:none;transform:rotate(90deg)}
+#fx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;height:44px;padding:0 16px;border:0;border-radius:10px;background:#111214;color:#fff;font-weight:700;z-index:2}
+#full p{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#5d6168;font-size:13px;margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111214;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Etiqueta del producto">
+  <div class="lab">
+    <div class="mk" id="lMarca"></div>
+    <h2 id="lDesc"></h2>
+    <div class="bc"><svg id="lBar"></svg></div>
+    <dl class="kv">
+      <dt>Código SAP</dt><dd id="lSap"></dd>
+      <dt>UPC</dt><dd id="lUpc"></dd>
+      <dt>Formato</dt><dd id="lFmt"></dd>
+    </dl>
+    <div class="acts">
+      <button class="wide" id="bFull">Pantalla completa para escanear</button>
+      <button class="b2" id="bCopy">Copiar UPC</button>
+      <button class="b1" id="bClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+<div id="full" aria-label="Código en pantalla completa"><button id="fx" aria-label="Salir">✕ Salir</button><svg id="fBar"></svg><p>Sube el brillo de tu pantalla · toca el código para girarlo</p></div>
+<div id="toast"></div>
+
+<style>
+footer{max-width:760px;margin:0 auto;padding:0 12px 40px;color:var(--mute);font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+summary{font-weight:700;color:var(--ink);cursor:pointer}
+details ol{padding-left:20px;margin:8px 0 0}
+</style>
+<footer>
+  <details><summary>Cómo instalarla en tu celular</summary>
+    <p><b>iPhone (Safari):</b></p><ol><li>Abre el link en Safari.</li><li>Toca el botón Compartir (cuadro con flecha).</li><li>Elige «Agregar a pantalla de inicio».</li></ol>
+    <p><b>Android (Chrome):</b></p><ol><li>Abre el link en Chrome.</li><li>Toca el menú ⋮.</li><li>Elige «Instalar app» o «Agregar a pantalla principal».</li></ol>
+    <p>Ábrela una vez con internet. Después funciona sin señal.</p>
+  </details>
+  <div id="ver"></div>
+</footer>
+
+<script>/*JSBARCODE*/</script>
+<!--DATA-->
+<script>
+{
+const $=id=>document.getElementById(id);
+const FMT={UPC:'UPC-A',EAN13:'EAN-13',EAN8:'EAN-8',ITF14:'ITF-14 · caja'};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[´'`’]/g,'');
+let D=null,ITEMS=[],shown=60,cur=null,wake=null;
+
+function prep(d){
+  D=d;
+  ITEMS=d.items.map(r=>{const m=d.marcas[r[3]];return{sap:r[0],upc:r[1],fmt:r[2],marca:m,desc:r[4],t:norm(r[0]+' '+r[4]+' '+m),u:r[1].replace(/^0+/,'')}});
+  $('marca').innerHTML='<option value="">Todas las marcas</option>'+d.marcas.map((m,i)=>'<option value="'+i+'">'+esc(m)+'</option>').join('');
+  $('ver').textContent='Catálogo del '+d.fecha+' · '+d.items.length.toLocaleString('es-MX')+' productos · '+d.marcas.length+' marcas';
+  render();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function search(){
+  const raw=$('q').value.trim(), mi=$('marca').value;
+  const m=mi===''?null:D.marcas[+mi];
+  let base=m?ITEMS.filter(x=>x.marca===m):ITEMS;
+  if(!raw)return m?base:null;
+  const q=norm(raw);
+  if(/^\d+$/.test(q)){
+    const qz=q.replace(/^0+/,'')||q;
+    const hit=base.filter(x=>x.u.includes(qz)||x.upc.includes(q)||x.t.includes(q));
+    return hit.sort((a,b)=>(b.u===qz)-(a.u===qz));
+  }
+  const toks=q.split(/\s+/).filter(Boolean);
+  const hit=base.filter(x=>toks.every(t=>x.t.includes(t)));
+  return hit.sort((a,b)=>(norm(b.sap)===q)-(norm(a.sap)===q));
+}
+
+function render(){
+  if(!D)return;
+  const r=search(),L=$('list'),I=$('info');
+  $('clr').style.display=$('q').value?'block':'none';
+  if(r===null){I.textContent='';L.innerHTML='<div class="empty"><b>Busca un producto.</b><br>Escribe el UPC, el código SAP o parte de la descripción. También puedes elegir una marca y después el producto.</div>';return}
+  if(!r.length){I.textContent='';L.innerHTML='<div class="empty"><b>Sin resultados.</b><br>Revisa el número o prueba con menos palabras.</div>';return}
+  I.textContent=r.length===1?'1 resultado':r.length.toLocaleString('es-MX')+' resultados';
+  const part=r.slice(0,shown);
+  L.innerHTML=part.map((x,i)=>'<button class="it" data-i="'+i+'"><b>'+esc(x.desc)+(x.fmt==='ITF14'?'<span class="tag">CAJA</span>':'')+'</b><small>'+esc(x.marca)+' · SAP '+esc(x.sap)+' · UPC '+esc(x.upc)+'</small><i aria-hidden="true">›</i></button>').join('')+(r.length>shown?'<button class="more" id="more">Ver más ('+(r.length-shown).toLocaleString('es-MX')+')</button>':'');
+  L.onclick=e=>{const b=e.target.closest('.it');if(b)open(part[+b.dataset.i]);if(e.target.id==='more'){shown+=60;render()}};
+}
+
+function draw(svg,x,big){
+  svg.removeAttribute('viewBox');svg.removeAttribute('style');
+  const o={format:x.fmt,width:big?3:2,height:big?120:90,fontSize:big?26:20,margin:12,textMargin:4,background:'#ffffff',lineColor:'#000000',font:'system-ui, sans-serif'};
+  if(x.fmt==='ITF14'){o.height=big?110:80}
+  try{JsBarcode(svg,x.upc,o)}catch(err){o.format='CODE128';JsBarcode(svg,x.upc,o)}
+  const w=svg.getAttribute('width'),h=svg.getAttribute('height');
+  svg.setAttribute('viewBox','0 0 '+parseFloat(w)+' '+parseFloat(h));svg.removeAttribute('width');svg.removeAttribute('height');
+}
+
+function open(x){
+  cur=x;
+  $('lMarca').textContent=x.marca;$('lDesc').textContent=x.desc;$('lSap').textContent=x.sap;$('lUpc').textContent=x.upc;$('lFmt').textContent=FMT[x.fmt]||x.fmt;
+  draw($('lBar'),x,false);
+  $('sheet').classList.add('on');
+  try{history.pushState({s:1},'')}catch(e){}
+}
+function closeAll(){$('full').classList.remove('on','rot');$('sheet').classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}}
+$('bClose').onclick=()=>{closeAll();try{if(history.state&&history.state.s)history.back()}catch(e){}};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('bClose').onclick()};
+window.addEventListener('popstate',()=>{if($('full').classList.contains('on')){$('full').classList.remove('on','rot');if(wake){wake.release().catch(()=>{});wake=null}}else closeAll()});
+$('bFull').onclick=async()=>{
+  draw($('fBar'),cur,true);$('full').classList.add('on');
+  try{history.pushState({f:1},'')}catch(e){}
+  try{await $('full').requestFullscreen()}catch(e){}
+  try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+};
+$('full').onclick=e=>{if(e.target.closest('#fx')){history.back();return}$('full').classList.toggle('rot')};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.upc);toast('UPC copiado')}catch(e){toast('UPC: '+cur.upc)}};
+function toast(t){const T=$('toast');T.textContent=t;T.style.display='block';clearTimeout(T._t);T._t=setTimeout(()=>T.style.display='none',1800)}
+
+let deb;$('q').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{shown=60;render()},120)});
+$('clr').onclick=()=>{$('q').value='';shown=60;render();$('q').focus()};
+$('marca').onchange=()=>{
+  const mi=$('marca').value,P=$('prod');shown=60;
+  if(mi===''){P.disabled=true;P.innerHTML='<option value="">Elige primero una marca</option>'}
+  else{const m=D.marcas[+mi];const its=ITEMS.filter(x=>x.marca===m).sort((a,b)=>a.desc.localeCompare(b.desc,'es'));P._its=its;P.disabled=false;P.innerHTML='<option value="">Producto ('+its.length+')</option>'+its.map((x,i)=>'<option value="'+i+'">'+esc(x.desc)+' · '+esc(x.sap)+'</option>').join('')}
+  render();
+};
+$('prod').onchange=()=>{const P=$('prod');if(P.value!==''){open(P._its[+P.value]);P.value=''}};
+
+function net(){const on=navigator.onLine;$('net').textContent=on?'En línea':'Sin conexión';$('net').classList.toggle('off',!on)}
+addEventListener('online',net);addEventListener('offline',net);net();
+
+const KEY='sb_catalogo';
+async function load(){
+  if(window.CATALOGO){prep(window.CATALOGO);return}
+  try{const r=await fetch('catalogo.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();prep(d);try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+  catch(e){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+    if(d)prep(d);else $('info').textContent='No se pudo cargar el catálogo. Ábrela una vez con internet.'}
+}
+load();
+if('serviceWorker' in navigator&&!window.CATALOGO){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
