@@ -1,6 +1,6 @@
 """Genera la app de códigos de barras Sinax · Bekax a partir del Excel maestro.
 
-Uso:  python actualizar_catalogo.py <Excel.xlsx> [carpeta_salida]
+Uso:  python actualizar_catalogo.py <Excel.xlsx> [carpeta_salida] [carpeta_fotos]
 
 Salida:
   dist/                -> archivos para publicar (index.html, catalogo.json, sw.js, manifest, íconos)
@@ -14,6 +14,10 @@ Reglas de catálogo (validadas por Joel):
 """
 import sys, json, csv, datetime, pathlib, shutil, unicodedata
 import openpyxl
+try:
+    from PIL import Image, ImageOps
+except ImportError:
+    Image = None
 
 HERE = pathlib.Path(__file__).parent
 COLS = {'marca': 'marca', 'codigosap': 'sap', 'codigo sap': 'sap', 'cod sap': 'sap',
@@ -66,6 +70,7 @@ def normalizar_upc(v):
 def main():
     src = pathlib.Path(sys.argv[1])
     out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / 'salida'
+    fotos_src = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else None
     data, first = leer(src)
     items, rep, saps = [], [], set()
     marcas = {}
@@ -96,6 +101,24 @@ def main():
     for it in items:
         it[3] = remap[it[3]]
     items.sort(key=lambda it: (it[3], key(it[4])))
+    # ---- Fotos: nombre de archivo = código SAP (sin importar mayúsculas)
+    fotos_ok, fotos_rep = {}, []
+    if fotos_src and fotos_src.is_dir():
+        if Image is None:
+            raise SystemExit('Para procesar fotos instala Pillow:  pip install pillow')
+        by_key = {it[0].upper(): it[0] for it in items}
+        for f in sorted(fotos_src.iterdir()):
+            if not f.is_file() or f.suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp', '.heic'):
+                continue
+            k = f.stem.strip().upper()
+            sap = by_key.get(k)
+            if not sap:
+                fotos_rep.append([f.name, 'Sin código SAP en el catálogo']); continue
+            if sap in fotos_ok and f.suffix.lower() != '.jpg':
+                fotos_rep.append([f.name, 'Duplicada (se usó ' + fotos_ok[sap].name + ')']); continue
+            fotos_ok[sap] = f
+    for it in items:
+        it.append(1 if it[0] in fotos_ok else 0)
     hoy = datetime.date.today()
     meses = 'ene feb mar abr may jun jul ago sep oct nov dic'.split()
     cat = {'fecha': f'{hoy.day} {meses[hoy.month-1]} {hoy.year}', 'version': datetime.datetime.now().strftime('%Y%m%d%H%M'),
@@ -116,6 +139,16 @@ def main():
     (dist / 'catalogo.json').write_text(cjson, encoding='utf-8')
     sw = (HERE / 'sw_template.js').read_text(encoding='utf-8').replace('__VERSION__', cat['version'])
     (dist / 'sw.js').write_text(sw, encoding='utf-8')
+    if fotos_ok:
+        fd = dist / 'fotos'; fd.mkdir()
+        for sap, f in fotos_ok.items():
+            im = ImageOps.exif_transpose(Image.open(f))
+            if im.mode in ('RGBA', 'LA', 'P'):
+                im = im.convert('RGBA'); bg = Image.new('RGB', im.size, 'white'); bg.paste(im, mask=im.split()[-1]); im = bg
+            im = im.convert('RGB'); im.thumbnail((600, 600))
+            im.save(fd / (sap + '.jpg'), 'JPEG', quality=70, optimize=True, progressive=True)
+        with open(out / 'reporte_fotos.csv', 'w', newline='', encoding='utf-8-sig') as fh:
+            w = csv.writer(fh); w.writerow(['Archivo', 'Motivo']); w.writerows(fotos_rep)
     for f in ('manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'zxing.min.js'):
         shutil.copy(HERE / f, dist / f)
     prev = tpl.replace('<!--PWA_LINKS-->', '').replace('<!--DATA-->', '<script>window.CATALOGO=' + cjson.replace('</', '<\\/') + ';</script>')
@@ -127,6 +160,8 @@ def main():
     exc = sum(1 for r in rep if r[5] == 'Excluido')
     cor = sum(1 for r in rep if r[5] == 'Corregido')
     print(f'Publicados: {len(items)} productos, {len(lista_marcas)} marcas | Corregidos: {cor} | Excluidos: {exc}')
+    if fotos_src:
+        print(f'Fotos: {len(fotos_ok)} integradas | {len(fotos_rep)} sin usar (ver reporte_fotos.csv)')
 
 
 if __name__ == '__main__':

@@ -81,6 +81,14 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
 .lab h2{margin:4px 0 12px;font-size:19px;line-height:1.25}
 .bc{border:1.5px dashed #c9ccd1;border-radius:12px;padding:14px 10px;text-align:center}
 .bc svg{width:100%;height:auto;max-height:46vh;display:block}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eceef0;border-radius:10px;padding:4px;margin-bottom:10px}
+.tabs button{height:40px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:15px;color:#5d6168}
+.tabs button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ph{border-radius:12px;overflow:hidden;background:#fff;border:1.5px solid #e1e3e6;aspect-ratio:1/1;max-height:46vh;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.ph[hidden]{display:none}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+#lNo{width:100%;height:100%;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px}
+#lNo b{font-size:20px}#lNo span{font-size:14px;color:#c9ccd1}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 2px;font-size:15px}
 .kv dt{color:#5d6168}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -108,7 +116,9 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
   <div class="lab">
     <div class="mk" id="lMarca"></div>
     <h2 id="lDesc"></h2>
-    <div class="bc"><svg id="lBar"></svg></div>
+    <div class="tabs" role="tablist"><button id="tCod" class="on" role="tab">Código de barras</button><button id="tFoto" role="tab">Foto</button></div>
+    <div class="bc" id="pCod"><svg id="lBar"></svg></div>
+    <div class="ph" id="pFoto" hidden><img id="lImg" alt=""><div id="lNo"><b>Foto en proceso</b><span>Pronto estará disponible</span></div></div>
     <dl class="kv">
       <dt>Código SAP</dt><dd id="lSap"></dd>
       <dt>UPC</dt><dd id="lUpc"></dd>
@@ -156,7 +166,7 @@ let D=null,ITEMS=[],shown=60,cur=null,wake=null;
 
 function prep(d){
   D=d;
-  ITEMS=d.items.map(r=>{const m=d.marcas[r[3]];return{sap:r[0],upc:r[1],fmt:r[2],marca:m,desc:r[4],t:norm(r[0]+' '+r[4]+' '+m),u:r[1].replace(/^0+/,'')}});
+  ITEMS=d.items.map(r=>{const m=d.marcas[r[3]];return{sap:r[0],upc:r[1],fmt:r[2],marca:m,desc:r[4],foto:!!r[5],t:norm(r[0]+' '+r[4]+' '+m),u:r[1].replace(/^0+/,'')}});
   $('marca').innerHTML='<option value="">Todas las marcas</option>'+d.marcas.map((m,i)=>'<option value="'+i+'">'+esc(m)+'</option>').join('');
   $('ver').textContent='Catálogo del '+d.fecha+' · '+d.items.length.toLocaleString('es-MX')+' productos · '+d.marcas.length+' marcas';
   render();
@@ -204,9 +214,18 @@ function open(x){
   cur=x;
   $('lMarca').textContent=x.marca;$('lDesc').textContent=x.desc;$('lSap').textContent=x.sap;$('lUpc').textContent=x.upc;$('lFmt').textContent=FMT[x.fmt]||x.fmt;
   draw($('lBar'),x,false);
+  tab('cod');
   $('sheet').classList.add('on');
   try{history.pushState({s:1},'')}catch(e){}
 }
+function tab(t){
+  const f=t==='foto';$('tCod').classList.toggle('on',!f);$('tFoto').classList.toggle('on',f);
+  $('pCod').hidden=f;$('pFoto').hidden=!f;
+  if(f){const I=$('lImg'),N=$('lNo');
+    if(cur.foto){N.style.display='none';I.style.display='block';I.onerror=()=>{I.style.display='none';N.style.display='flex';N.innerHTML='<b>Foto no disponible</b><span>Se verá cuando tengas internet</span>'};I.src='fotos/'+encodeURIComponent(cur.sap)+'.jpg';I.alt=cur.desc}
+    else{I.removeAttribute('src');I.style.display='none';N.style.display='flex';N.innerHTML='<b>Foto en proceso</b><span>Pronto estará disponible</span>'}}
+}
+$('tCod').onclick=()=>tab('cod');$('tFoto').onclick=()=>tab('foto');
 function closeAll(){$('full').classList.remove('on','rot');$('sheet').classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}}
 $('bClose').onclick=()=>{closeAll();try{if(history.state&&history.state.s)history.back()}catch(e){}};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('bClose').onclick()};
