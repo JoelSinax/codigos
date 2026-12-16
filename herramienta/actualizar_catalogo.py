@@ -6,6 +6,11 @@ Salida:
   dist/                -> archivos para publicar (index.html, catalogo.json, sw.js, manifest, íconos)
   vista_previa.html    -> versión de un solo archivo (sin modo offline) para revisar
   reporte_validacion.csv -> productos excluidos o corregidos y motivo
+
+Reglas de catálogo (validadas por Joel):
+  - Se excluyen los códigos SAP que empiezan con ST (semiterminados, no son artículos de venta).
+  - Cada código SAP se muestra por separado aunque comparta UPC con otro.
+  - Los códigos de 14 dígitos se muestran como código de caja (ITF-14).
 """
 import sys, json, csv, datetime, pathlib, shutil, unicodedata
 import openpyxl
@@ -73,6 +78,8 @@ def main():
         falta = [c for c, v in (('Código SAP', sap), ('Marca', marca), ('Descripción', desc)) if not v]
         if falta:
             rep.append([n, sap, r.get('upc'), marca, desc, 'Excluido', 'Falta ' + ', '.join(falta)]); continue
+        if sap.upper().startswith('ST'):
+            rep.append([n, sap, r.get('upc'), marca, desc, 'Excluido', 'Semiterminado (prefijo ST): no es artículo de venta']); continue
         if sap in saps:
             rep.append([n, sap, r.get('upc'), marca, desc, 'Excluido', 'Código SAP repetido']); continue
         res, nota = normalizar_upc(r.get('upc'))
