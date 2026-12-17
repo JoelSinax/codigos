@@ -52,8 +52,19 @@ Después copia el contenido de `salida/dist/` a la raíz del repo (reemplaza `fo
 - Para el escáner se puede usar Chromium con cámara simulada (`--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<video.y4m>`).
 - Códigos de prueba: `AD001590` (con foto), `HZ000410` (sin foto), `RY2163C` (caja ITF-14).
 
+## Actualización mensual (tarea programada)
+
+Corre el primer lunes de cada mes a las 9:00 (hora de Ciudad de México) en la computadora de Joel.
+
+1. Toma el Excel del catálogo y la carpeta `Fotos/` de OneDrive `Claude/App Codigos`.
+2. Genera la app con `herramienta/actualizar_catalogo.py` y la prueba como dice «Cómo probar antes de publicar».
+3. La compara con lo publicado: productos nuevos, dados de baja y con cambios, fotos nuevas, UPC con error (excluidos por algo distinto a `ST`) y fotos sin código SAP.
+4. Manda el resumen por correo solo a Joel, con asunto «App códigos – actualización [mes]». Si no hay cambios, manda un correo corto que lo diga. Si algo falla, manda el correo con el problema.
+5. **No publica.** Deja todo listo en `salida/dist/` y publica (copiar a la raíz, commit y push a `main`) solo cuando Joel escriba «publica».
+
+En esta máquina Python se llama con `py` (`python` abre la Microsoft Store).
+
 ## Pendientes
 
-- Actualización mensual automática del catálogo y las fotos desde la carpeta de OneDrive.
 - Contacto para dudas de los representantes en el manual de usuario (lo define Joel).
-- 145 fotos con códigos SAP que no están en el catálogo: Joel revisa si faltan productos en el Excel.
+- 155 fotos con códigos SAP que no están en el catálogo: Joel revisa si faltan productos en el Excel.
