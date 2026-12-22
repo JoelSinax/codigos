@@ -37,8 +37,9 @@ def limpio(f):
 
 
 # etiqueta -> (campo, factor). Pesos de pieza/caja en gramos; tarima en kg y metros.
-DIM = {'peso grs': ('g', 1), 'peso gr': ('g', 1), 'peso g': ('g', 1), 'peso kg': ('g', 1000),
-       'frente mm': ('w', 1), 'ancho mm': ('w', 1), 'fondo mm': ('d', 1), 'profundo mm': ('d', 1), 'alto mm': ('h', 1)}
+DIM = {'peso grs': ('g', 1), 'peso gr': ('g', 1), 'peso g': ('g', 1), 'gramos': ('g', 1), 'peso kg': ('g', 1000),
+       'frente mm': ('w', 1), 'ancho mm': ('w', 1), 'fondo mm': ('d', 1), 'profundo mm': ('d', 1), 'alto mm': ('h', 1),
+       'frente cm': ('w', 10), 'ancho cm': ('w', 10), 'fondo cm': ('d', 10), 'profundo cm': ('d', 10), 'alto cm': ('h', 10)}
 PAL = {'peso kg': ('kg', 1), 'peso c/tarima kg': ('kg', 1), 'peso neto kg': ('neto', 1),
        'ancho m': ('w', 1), 'frente m': ('w', 1), 'frente mts': ('w', 1),
        'profundo m': ('d', 1), 'fondo': ('d', 1), 'fondo m': ('d', 1), 'fondo mts': ('d', 1),
