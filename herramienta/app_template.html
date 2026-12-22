@@ -118,6 +118,10 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
 .fs dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:0;font-size:15px}
 .fs dt{color:var(--mute)}.fs dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
 .fnone{border-radius:12px;background:#000;color:#fff;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px}
+.pal{margin-top:10px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:6px}
+.pal svg{display:block;width:100%;height:auto;max-height:300px}
+.palc{margin:6px 2px 0;font-size:13px;color:var(--mute);line-height:1.4}
+.palc b{color:var(--ink)}.palw{color:var(--red);font-weight:700}
 .fnone b{font-size:20px}.fnone span{font-size:14px;color:#c9ccd1}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 2px;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
@@ -274,7 +278,55 @@ function foto(x){
 const nf=(n,d)=>Number(n).toLocaleString('es-MX',d==null?{maximumFractionDigits:2}:{minimumFractionDigits:d,maximumFractionDigits:d});
 const peso=g=>g==null?null:(g<1000?nf(g)+' g':nf(g/1000,2)+' kg');
 function dims(o,u,dec){if(!o||(o.w==null&&o.d==null&&o.h==null))return null;return [o.w,o.d,o.h].map(v=>v==null?'–':nf(v,dec)).join(' × ')+' '+u}
-function sec(t,rows){rows=rows.filter(r=>r[1]!=null&&r[1]!=='');if(!rows.length)return'';return '<section class="fs"><h3>'+t+'</h3><dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></section>'}
+function sec(t,rows,extra){rows=rows.filter(r=>r[1]!=null&&r[1]!=='');if(!rows.length&&!extra)return'';return '<section class="fs"><h3>'+t+'</h3><dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl>'+(extra||'')+'</section>'}
+
+/* ---- Simulación de tarima: estándar 1.20 × 1.00 m, altura máxima 1.80 m (con tarima) ---- */
+const PW=1200,PL=1000,PH=150,HMAX=1800;
+function grid(x0,y0,W,L,a,b){const o=[];for(let i=0;i<Math.floor(W/a);i++)for(let j=0;j<Math.floor(L/b);j++)o.push({x:x0+i*a,y:y0+j*b,w:a,d:b});return o}
+function patrones(a,b){ // acomodos en 1 o 2 bloques (cajas giradas en un bloque)
+  const r=[];
+  for(const [p,q] of [[a,b],[b,a]]){
+    r.push(Object.assign(grid(0,0,PW,PL,p,q),{blk:1}));
+    for(let i=1;i*p<PW;i++)r.push(Object.assign(grid(0,0,i*p,PL,p,q).concat(grid(i*p,0,PW-i*p,PL,q,p)),{blk:2}));
+    for(let j=1;j*q<PL;j++)r.push(Object.assign(grid(0,0,PW,j*q,p,q).concat(grid(0,j*q,PW,PL-j*q,q,p)),{blk:2}));
+  }
+  return r;
+}
+function cama(a,b,n){ // n = cajas por cama de la ficha (o null = el máximo que cabe)
+  const ps=patrones(a,b);let max=ps.reduce((m,p)=>(p.length>m.length||(p.length===m.length&&p.blk<m.blk))?p:m,[]);
+  let pick=max,cabe=true;
+  // prioridad: el número de cajas más cercano, luego un solo bloque (más parejo), luego el acomodo más compacto
+  const area=p=>p.length?(Math.max(...p.map(r=>r.x+r.w))-Math.min(...p.map(r=>r.x)))*(Math.max(...p.map(r=>r.y+r.d))-Math.min(...p.map(r=>r.y))):0;
+  if(n){const ok=ps.filter(p=>p.length>=n).sort((u,v)=>(u.length-v.length)||(u.blk-v.blk)||(area(u)-area(v)));if(ok.length)pick=ok[0].slice(0,n);else cabe=false}
+  const x1=Math.max(...pick.map(r=>r.x+r.w)),y1=Math.max(...pick.map(r=>r.y+r.d)),dx=(PW-x1)/2,dy=(PL-y1)/2;
+  return{cajas:pick.map(r=>({...r,x:r.x+dx,y:r.y+dy})),max:max.length,cabe};
+}
+function tarimaSVG(c,t){
+  if(!c.w||!c.d||!c.h)return'';
+  const n=t.cama||null,L=cama(c.w,c.d,n);if(!L.cajas.length)return'';
+  const maxCamas=Math.floor((HMAX-PH)/c.h),camas=t.camas||maxCamas,alto=PH+camas*c.h;
+  const K=.866,S=.5,P=(x,y,z)=>[(x-y)*K,(x+y)*S-z],pts=a=>a.map(v=>P(...v).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const poly=(a,f)=>'<polygon points="'+pts(a)+'" fill="'+f+'"/>';
+  const caja=(x0,y0,z0,w,d,h,c1,c2,c3)=>{const x1=x0+w,y1=y0+d,z1=z0+h;return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c1)+poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c2)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],c3)};
+  let g='<g stroke="#6b4a24" stroke-width=".8" stroke-linejoin="round" vector-effect="non-scaling-stroke">';
+  // tarima de madera con entradas para montacargas
+  g+=caja(0,0,0,PW,PL,PH,'#b98d5a','#94693b','#a5794a');
+  for(let i=1;i<7;i++){const y=i*PL/7;g+='<polyline points="'+pts([[0,y,PH],[PW,y,PH]])+'" fill="none"/>'}
+  for(const yy of [PL*.16,PL*.6])g+=poly([[PW,yy,25],[PW,yy+PL*.24,25],[PW,yy+PL*.24,PH-45],[PW,yy,PH-45]],'#3d2a14');
+  for(const xx of [PW*.14,PW*.6])g+=poly([[xx,PL,25],[xx+PW*.26,PL,25],[xx+PW*.26,PL,PH-45],[xx,PL,PH-45]],'#3d2a14');
+  const orden=L.cajas.slice().sort((u,v)=>(u.x+u.y)-(v.x+v.y));
+  for(let k=0;k<camas;k++)for(const r of orden)g+=caja(r.x,r.y,PH+k*c.h,r.w,r.d,c.h,'#e8c690','#c99a5e','#b5864c');
+  g+='</g>';
+  const xs=[P(0,PL,0)[0],P(PW,0,0)[0]],y0=P(0,0,alto)[1],y1=P(PW,PL,0)[1],m=20;
+  const svg='<svg viewBox="'+(xs[0]-m)+' '+(y0-m)+' '+(xs[1]-xs[0]+2*m)+' '+(y1-y0+2*m)+'" role="img" aria-label="Simulación de la tarima">'+g+'</svg>';
+  const nf1=v=>nf(v/1000,2);
+  let cap='<b>Simulación en tarima estándar 1.20 × 1.00 m.</b> '+L.cajas.length+' cajas por cama × '+camas+' camas = '+nf(L.cajas.length*camas)+' cajas · altura ≈ '+nf1(alto)+' m con tarima.';
+  if(!t.cama)cap+=' Cajas por cama calculadas (no vienen en la ficha).';
+  if(!t.camas)cap+=' Camas calculadas para no pasar de 1.80 m.';
+  if(!L.cabe)cap+=' <span class="palw">Las '+n+' cajas por cama de la ficha no caben en 1.20 × 1.00 m; caben '+L.max+'.</span>';
+  if(alto>HMAX)cap+=' <span class="palw">Supera la altura máxima de 1.80 m (máximo '+maxCamas+' camas).</span>';
+  return '<div class="pal">'+svg+'</div><p class="palc">'+cap+'</p>';
+}
 function ficha(x){
   const P=$('pFicha'),f=F.fichas[F.alias[x.sap]||x.sap];
   if(!f){P.innerHTML='<div class="fnone"><b>'+(x.ficha&2?'Ficha en PDF':'Ficha en proceso')+'</b><span>'+(x.ficha&2?'Toca «Ver documento original» para abrirla':'Pronto estará disponible')+'</span></div>';return}
@@ -284,7 +336,7 @@ function ficha(x){
   h+=sec('Pieza',[['Peso',peso(u.g)],['Medidas',dims(u,'mm')]]);
   for(const [k,n] of [['i1','Inner'],['i2','Inner 2']]){const i=f[k];if(i)h+=sec(n,[['Piezas',i.n!=null?nf(i.n):null],['DUN-14',i.dun],['Medidas',dims(i,'mm')],['Peso',peso(i.g)]])}
   h+=sec('Caja (corrugado)',[['Piezas por caja',c.n!=null?nf(c.n):null],['DUN-14',c.dun],['Medidas',dims(c,'mm')],['Peso',peso(c.g)]]);
-  h+=sec('Tarima',[['Cajas por cama',t.cama!=null?nf(t.cama):null],['Camas',t.camas!=null?nf(t.camas):null],['Cajas por tarima',t.cajas!=null?nf(t.cajas):null],['Piezas por tarima',t.pzas!=null?nf(t.pzas):null],['Medidas',dims(t,'m',2)],['Peso',t.kg!=null?nf(t.kg)+' kg':null],['Peso neto',t.neto!=null?nf(t.neto)+' kg':null]]);
+  h+=sec('Tarima',[['Cajas por cama',t.cama!=null?nf(t.cama):null],['Camas',t.camas!=null?nf(t.camas):null],['Cajas por tarima',t.cajas!=null?nf(t.cajas):null],['Piezas por tarima',t.pzas!=null?nf(t.pzas):null],['Medidas',dims(t,'m',2)],['Peso',t.kg!=null?nf(t.kg)+' kg':null],['Peso neto',t.neto!=null?nf(t.neto)+' kg':null]],tarimaSVG(c,t));
   h+='<p style="margin:2px 2px 0;font-size:12px;color:var(--mute)">Medidas: frente × fondo × alto.</p>';
   P.innerHTML=h;
 }

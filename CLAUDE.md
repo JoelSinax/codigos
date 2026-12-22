@@ -46,7 +46,7 @@ Después copia el contenido de `salida/dist/` a la raíz del repo (reemplaza `fo
 - Escáner con cámara: usa `BarcodeDetector` si existe y si no, ZXing. Si el UPC está en el catálogo abre la etiqueta; si hay varios SAP muestra la lista; si no está, avisa.
 - Producto con pestañas (lista `TABS` en `app_template.html`; para agregar una pestaña: un panel en el HTML y una línea en `TABS`). Siempre abre en **Código**.
   - **Código:** pantalla completa para escanear (giro y mantener pantalla encendida) y Copiar UPC.
-  - **Ficha técnica:** secciones Pieza, Inner, Caja (corrugado) y Tarima; botón «Ver documento original (PDF)» si existe.
+  - **Ficha técnica:** secciones Pieza, Inner, Caja (corrugado) y Tarima; botón «Ver documento original (PDF)» si existe. La sección Tarima incluye un dibujo 3D del armado (`tarimaSVG`) sobre tarima estándar de 1.20 × 1.00 m (0.15 m de alto) y altura máxima de 1.80 m: usa cajas por cama y camas de la ficha; si faltan, los calcula y lo dice; avisa si no caben o si pasan de 1.80 m.
   - **Foto.**
 - En la lista, los productos con ficha llevan la etiqueta FICHA.
 - Sin internet: el service worker guarda la app, el catálogo y las fichas (internet primero, copia guardada si no hay señal). Las fotos y los PDF de fichas se guardan en la caché `sb-fotos` la primera vez que se ven (decisión de Joel: no se descargan todas).
