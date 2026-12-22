@@ -12,7 +12,7 @@ Reglas de catálogo (validadas por Joel):
   - Cada código SAP se muestra por separado aunque comparta UPC con otro.
   - Los códigos de 14 dígitos se muestran como código de caja (ITF-14).
 """
-import sys, json, csv, datetime, pathlib, shutil, unicodedata
+import sys, json, csv, datetime, pathlib, shutil, unicodedata, base64
 import openpyxl
 try:
     from PIL import Image, ImageOps
@@ -149,8 +149,10 @@ def main():
             im.save(fd / (sap + '.jpg'), 'JPEG', quality=70, optimize=True, progressive=True)
         with open(out / 'reporte_fotos.csv', 'w', newline='', encoding='utf-8-sig') as fh:
             w = csv.writer(fh); w.writerow(['Archivo', 'Motivo']); w.writerows(fotos_rep)
-    for f in ('manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'zxing.min.js'):
+    for f in ('manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'zxing.min.js', 'logo-sinax.png', 'logo-bekax.png'):
         shutil.copy(HERE / f, dist / f)
+    for lg in ('logo-sinax.png', 'logo-bekax.png'):  # la vista previa es un solo archivo: logos embebidos
+        tpl = tpl.replace('src="' + lg + '"', 'src="data:image/png;base64,' + base64.b64encode((HERE / lg).read_bytes()).decode() + '"')
     prev = tpl.replace('<!--PWA_LINKS-->', '').replace('<!--DATA-->', '<script>window.CATALOGO=' + cjson.replace('</', '<\\/') + ';</script>')
     (out / 'vista_previa.html').write_text(prev, encoding='utf-8')
     with open(out / 'reporte_validacion.csv', 'w', newline='', encoding='utf-8-sig') as f:
