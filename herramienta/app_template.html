@@ -3,7 +3,7 @@
 <head>
 <script>try{if(localStorage.getItem('sb_tema')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta charset="utf-8">
-<title>Códigos de barras Sinax Bekax</title>
+<title>Catálogo Sinax Bekax</title>
 <meta name="claude:search" content="App móvil para representantes de campo con dos herramientas: códigos de barras y fichas técnicas de cada producto del catálogo. Se busca por UPC, código SAP, marca o descripción; muestra la etiqueta con el código de barras o la ficha con medidas, peso, piezas por caja y armado de tarima.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" id="tcolor">
@@ -22,7 +22,7 @@ button,select,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-mode="home">
+<body>
 <style>
 header{background:var(--hdr);color:var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -37,13 +37,6 @@ header{background:var(--hdr);color:var(--ink);padding:calc(10px + env(safe-area-
 #tema{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
 @media(max-width:360px){#net{font-size:0;gap:0;padding:7px}}
 .band{margin:10px -16px 0;padding:14px 16px 16px;background:var(--band);color:var(--bandInk);border-bottom:3px solid var(--red)}
-.krow{display:flex;align-items:center;gap:10px}
-#back{display:none;align-items:center;height:30px;padding:0 12px 0 8px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:transparent;color:inherit;font-size:13px;font-weight:700}
-[data-theme=dark] #back{border-color:var(--fieldLine)}
-body:not([data-mode=home]) #back{display:inline-flex}
-#back:focus-visible{outline:3px solid #fff;outline-offset:1px}
-body[data-mode=home] .find{display:none}
-body[data-mode=home] h1{margin-bottom:2px}
 .kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
 [data-theme=dark] .kick{color:var(--acc);opacity:1}
 h1{margin:2px 0 12px;font-size:24px;line-height:1.1;letter-spacing:-.01em}
@@ -66,8 +59,8 @@ h1{margin:2px 0 12px;font-size:24px;line-height:1.1;letter-spacing:-.01em}
   <div class="brand"><div class="logos"><img src="logo-sinax.png" alt="Sinax" class="ls"><i class="sep"></i><img src="logo-bekax.png" alt="Bekax" class="lb"></div>
     <div class="tools"><div id="net">En línea</div><button id="tema" aria-label="Cambiar a modo oscuro"></button></div></div>
   <div class="band">
-  <div class="krow"><button id="back" aria-label="Volver al inicio">‹ Inicio</button><p class="kick">Catálogo de productos</p></div>
-  <h1 id="h1">¿Qué quieres consultar?</h1>
+  <p class="kick">Catálogo de productos</p>
+  <h1>Código, ficha y foto</h1>
   <div class="find">
     <div class="qrow"><div class="qwrap"><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="UPC, SAP o descripción" aria-label="Buscar producto"><button id="clr" aria-label="Borrar búsqueda">✕</button></div><button id="scan" aria-label="Escanear código de barras con la cámara"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg><span>Escanear</span></button></div>
     <div class="row2">
@@ -92,22 +85,8 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;color:var(--mute)}
 .empty b{color:var(--ink)}
 .tag.ok{background:var(--accFill)}
-#home{display:grid;gap:12px;margin-top:4px}
-body[data-mode=home] #info,body[data-mode=home] #list{display:none}
-body:not([data-mode=home]) #home{display:none}
-.opt{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow);color:var(--ink);cursor:pointer}
-.opt:focus-visible{outline:3px solid var(--acc)}
-.opt .ic{width:56px;height:56px;border-radius:14px;background:var(--accFill);color:#fff;display:flex;align-items:center;justify-content:center}
-.opt.f .ic{background:var(--red)}
-.opt b{display:block;font-size:18px;line-height:1.2;margin-bottom:3px}
-.opt small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
-.opt i{font-style:normal;color:var(--acc);font-size:26px}
 </style>
 <main>
-  <div id="home">
-    <button class="opt" data-m="cod"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Códigos de barras</b><small>Muestra el código de un producto para escanearlo</small></span><i aria-hidden="true">›</i></button>
-    <button class="opt f" data-m="ficha"><span class="ic"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Fichas técnicas</b><small>Medidas, peso, piezas por caja y armado de tarima</small></span><i aria-hidden="true">›</i></button>
-  </div>
   <div id="info">Cargando catálogo…</div>
   <div id="list"></div>
 </main>
@@ -122,9 +101,9 @@ body:not([data-mode=home]) #home{display:none}
 .bc{background:#fff;border:1.5px dashed #c9ccd1;border-radius:12px;padding:14px 10px;text-align:center}
 [data-theme=dark] .bc{border:0}
 .bc svg{width:100%;height:auto;max-height:46vh;display:block}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:10px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(84px,1fr);overflow-x:auto;scrollbar-width:none;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:10px}
 [data-theme=dark] .tabs{background:#0a1424}
-.tabs button{height:40px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:15px;color:var(--mute)}
+.tabs button{height:40px;white-space:nowrap;padding:0 10px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:15px;color:var(--mute)}
 .tabs button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 [data-theme=dark] .tabs button.on{background:#1f2e48;color:#fff;box-shadow:none}
 .ph{border-radius:12px;overflow:hidden;background:#fff;border:1.5px solid var(--line);aspect-ratio:1/1;max-height:46vh;margin:0 auto;display:flex;align-items:center;justify-content:center}
@@ -165,11 +144,11 @@ body:not([data-mode=home]) #home{display:none}
 #torch{display:none}#torch.ok{display:block}#cam .cbar:not(:has(#torch.ok)) #camX{grid-column:1/-1}#cam #torch.on{background:#dc251b;color:#fff}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--b1);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none}
 </style>
-<div id="sheet" role="dialog" aria-modal="true" aria-label="Etiqueta del producto">
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Producto">
   <div class="lab">
     <div class="mk" id="lMarca"></div>
     <h2 id="lDesc"></h2>
-    <div class="tabs" role="tablist"><button id="tCod" class="on" role="tab">Código de barras</button><button id="tFoto" role="tab">Foto</button></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
     <div class="bc" id="pCod"><svg id="lBar"></svg></div>
     <div class="fi" id="pFicha" hidden></div>
     <div class="ph" id="pFoto" hidden><img id="lImg" alt=""><div id="lNo"><b>Foto en proceso</b><span>Pronto estará disponible</span></div></div>
@@ -217,7 +196,7 @@ details ol{padding-left:20px;margin:8px 0 0}
 const $=id=>document.getElementById(id);
 const FMT={UPC:'UPC-A',EAN13:'EAN-13',EAN8:'EAN-8',ITF14:'ITF-14 · caja'};
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[´'`’]/g,'');
-let D=null,ITEMS=[],shown=60,cur=null,wake=null,MODE=null,F={fichas:{},alias:{}};
+let D=null,ITEMS=[],shown=60,cur=null,wake=null,tabAct='cod',F={fichas:{},alias:{}};
 
 function prep(d){
   D=d;
@@ -249,11 +228,11 @@ function render(){
   if(!D)return;
   const r=search(),L=$('list'),I=$('info');
   $('clr').style.display=$('q').value?'block':'none';
-  if(r===null){I.textContent='';L.innerHTML='<div class="empty"><b>Busca un producto.</b><br>Escribe el UPC, el código SAP o parte de la descripción. También puedes elegir una marca y después el producto.'+(MODE==='ficha'?'<br><br>Los productos con ficha llevan la etiqueta <span class="tag ok" style="margin:0">FICHA</span>.':'')+'</div>';return}
+  if(r===null){I.textContent='';L.innerHTML='<div class="empty"><b>Busca un producto.</b><br>Escribe el UPC, el código SAP o parte de la descripción. También puedes elegir una marca y después el producto.'+'<br><br>Al abrir un producto verás su código de barras, su ficha técnica y su foto en pestañas.</div>';return}
   if(!r.length){I.textContent='';L.innerHTML='<div class="empty"><b>Sin resultados.</b><br>Revisa el número o prueba con menos palabras.</div>';return}
   I.textContent=r.length===1?'1 resultado':r.length.toLocaleString('es-MX')+' resultados';
   const part=r.slice(0,shown);
-  L.innerHTML=part.map((x,i)=>'<button class="it" data-i="'+i+'"><b>'+esc(x.desc)+(x.fmt==='ITF14'?'<span class="tag">CAJA</span>':'')+(MODE==='ficha'&&x.ficha?'<span class="tag ok">FICHA</span>':'')+'</b><small>'+esc(x.marca)+' · SAP '+esc(x.sap)+' · UPC '+esc(x.upc)+'</small><i aria-hidden="true">›</i></button>').join('')+(r.length>shown?'<button class="more" id="more">Ver más ('+(r.length-shown).toLocaleString('es-MX')+')</button>':'');
+  L.innerHTML=part.map((x,i)=>'<button class="it" data-i="'+i+'"><b>'+esc(x.desc)+(x.fmt==='ITF14'?'<span class="tag">CAJA</span>':'')+(x.ficha?'<span class="tag ok">FICHA</span>':'')+'</b><small>'+esc(x.marca)+' · SAP '+esc(x.sap)+' · UPC '+esc(x.upc)+'</small><i aria-hidden="true">›</i></button>').join('')+(r.length>shown?'<button class="more" id="more">Ver más ('+(r.length-shown).toLocaleString('es-MX')+')</button>':'');
   L.onclick=e=>{const b=e.target.closest('.it');if(b)open(part[+b.dataset.i]);if(e.target.id==='more'){shown+=60;render()}};
 }
 
@@ -266,25 +245,30 @@ function draw(svg,x,big){
   svg.setAttribute('viewBox','0 0 '+parseFloat(w)+' '+parseFloat(h));svg.removeAttribute('width');svg.removeAttribute('height');
 }
 
+/* ---- Pestañas del producto. Para agregar una: un panel en el HTML y una línea aquí. ---- */
+const TABS=[
+  {id:'cod',label:'Código',panel:'pCod',show:x=>draw($('lBar'),x,false)},
+  {id:'ficha',label:'Ficha técnica',panel:'pFicha',show:x=>ficha(x)},
+  {id:'foto',label:'Foto',panel:'pFoto',show:x=>foto(x)},
+];
+$('tabs').innerHTML=TABS.map(t=>'<button role="tab" data-t="'+t.id+'">'+t.label+'</button>').join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
 function open(x){
   cur=x;
   $('lMarca').textContent=x.marca;$('lDesc').textContent=x.desc;$('lSap').textContent=x.sap;$('lUpc').textContent=x.upc;$('lFmt').textContent=FMT[x.fmt]||x.fmt;
-  const fi=MODE==='ficha';
-  $('tCod').textContent=fi?'Ficha técnica':'Código de barras';
-  $('bFull').hidden=fi;$('bPdf').hidden=!(fi&&(x.ficha&2));
-  $('sheet').setAttribute('aria-label',fi?'Ficha técnica del producto':'Etiqueta del producto');
-  if(fi)ficha(x);else draw($('lBar'),x,false);
   tab('cod');
-  $('sheet').classList.add('on');
+  $('sheet').classList.add('on');$('sheet').querySelector('.lab').scrollTop=0;
   try{history.pushState({s:1},'')}catch(e){}
 }
 function tab(t){
-  const f=t==='foto';$('tCod').classList.toggle('on',!f);$('tFoto').classList.toggle('on',f);
-  const fi=MODE==='ficha';
-  $('pCod').hidden=f||fi;$('pFicha').hidden=f||!fi;$('pFoto').hidden=!f;
-  if(f){const I=$('lImg'),N=$('lNo');
-    if(cur.foto){N.style.display='none';I.style.display='block';I.onerror=()=>{I.style.display='none';N.style.display='flex';N.innerHTML='<b>Foto no disponible</b><span>Se verá cuando tengas internet</span>'};I.src='fotos/'+encodeURIComponent(cur.sap)+'.jpg';I.alt=cur.desc}
-    else{I.removeAttribute('src');I.style.display='none';N.style.display='flex';N.innerHTML='<b>Foto en proceso</b><span>Pronto estará disponible</span>'}}
+  tabAct=t;
+  for(const T of TABS){const on=T.id===t;$('tabs').querySelector('[data-t='+T.id+']').classList.toggle('on',on);$(T.panel).hidden=!on;if(on)T.show(cur)}
+  $('bFull').hidden=t!=='cod';$('bPdf').hidden=!(t==='ficha'&&(cur.ficha&2));
+}
+function foto(x){
+  const I=$('lImg'),N=$('lNo');
+  if(x.foto){N.style.display='none';I.style.display='block';I.onerror=()=>{I.style.display='none';N.style.display='flex';N.innerHTML='<b>Foto no disponible</b><span>Se verá cuando tengas internet</span>'};I.src='fotos/'+encodeURIComponent(x.sap)+'.jpg';I.alt=x.desc}
+  else{I.removeAttribute('src');I.style.display='none';N.style.display='flex';N.innerHTML='<b>Foto en proceso</b><span>Pronto estará disponible</span>'}
 }
 /* ---- Ficha técnica ---- */
 const nf=(n,d)=>Number(n).toLocaleString('es-MX',d==null?{maximumFractionDigits:2}:{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -305,21 +289,10 @@ function ficha(x){
   P.innerHTML=h;
 }
 $('bPdf').onclick=()=>{const b=F.alias[cur.sap]||cur.sap;window.open('fichas/'+encodeURIComponent(b)+'.pdf','_blank')};
-const TIT={cod:'Códigos de barras',ficha:'Fichas técnicas'};
-function setMode(m,push){
-  MODE=m||null;document.body.dataset.mode=MODE||'home';
-  $('h1').textContent=MODE?TIT[MODE]:'¿Qué quieres consultar?';
-  document.title=(MODE?TIT[MODE]+' · ':'')+'Sinax Bekax';
-  if(push){try{history.pushState({m:1},'')}catch(e){}}
-  shown=60;render();scrollTo(0,0);
-}
-$('home').onclick=e=>{const b=e.target.closest('.opt');if(b)setMode(b.dataset.m,true)};
-$('back').onclick=()=>{try{if(history.state&&history.state.m){history.back();return}}catch(e){}setMode(null)};
-$('tCod').onclick=()=>tab('cod');$('tFoto').onclick=()=>tab('foto');
 function closeAll(){$('full').classList.remove('on','rot');$('sheet').classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}}
 $('bClose').onclick=()=>{try{if(history.state&&history.state.s){history.back();return}}catch(e){}closeAll()};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('bClose').onclick()};
-window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;if(pend){const h=pend;pend=null;open(h)}return}if($('cam').classList.contains('on')){stopScan();return}if($('full').classList.contains('on')){$('full').classList.remove('on','rot');if(wake){wake.release().catch(()=>{});wake=null}}else if($('sheet').classList.contains('on'))closeAll();else if(MODE)setMode(null)});
+window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;if(pend){const h=pend;pend=null;open(h)}return}if($('cam').classList.contains('on')){stopScan();return}if($('full').classList.contains('on')){$('full').classList.remove('on','rot');if(wake){wake.release().catch(()=>{});wake=null}}else closeAll()});
 $('bFull').onclick=async()=>{
   draw($('fBar'),cur,true);$('full').classList.add('on');
   try{history.pushState({f:1},'')}catch(e){}
@@ -428,7 +401,7 @@ $('torch').onclick=async()=>{try{const tr=stream.getVideoTracks()[0],on=!$('torc
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)$('camX').onclick()});
 
 const KEY='sb_catalogo',FKEY='sb_fichas';
-function setF(d){if(d&&d.fichas){F={fichas:d.fichas,alias:d.alias||{}};if(cur&&MODE==='ficha'&&$('sheet').classList.contains('on'))ficha(cur)}}
+function setF(d){if(d&&d.fichas){F={fichas:d.fichas,alias:d.alias||{}};if(cur&&tabAct==='ficha'&&$('sheet').classList.contains('on'))ficha(cur)}}
 async function loadF(){
   if(window.FICHAS){setF(window.FICHAS);return}
   try{const r=await fetch('fichas.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();setF(d);try{localStorage.setItem(FKEY,JSON.stringify(d))}catch(e){}}
@@ -440,7 +413,6 @@ async function load(){
   catch(e){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(_){}
     if(d)prep(d);else $('info').textContent='No se pudo cargar el catálogo. Ábrela una vez con internet.'}
 }
-setMode(null);
 load();loadF();
 if('serviceWorker' in navigator&&!window.CATALOGO){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }

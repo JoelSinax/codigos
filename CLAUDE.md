@@ -1,6 +1,6 @@
 # App de códigos de barras · Sinax / Bekax
 
-App web instalable (PWA) para que el equipo de campo consulte en el celular el código de barras, la foto y la ficha técnica de cada producto, también sin internet. Abre en una página principal donde se elige **Códigos de barras** o **Fichas técnicas**; las dos usan la misma búsqueda.
+App web instalable (PWA) para que el equipo de campo consulte en el celular el código de barras, la foto y la ficha técnica de cada producto, también sin internet. Una sola pantalla de búsqueda; al abrir un producto se ve en pestañas: **Código**, **Ficha técnica** y **Foto**.
 
 - **Publicada en:** https://joelsinax.github.io/codigos/ (GitHub Pages, rama `main`, carpeta raíz).
 - **Administrador:** Joel. Habla con él en español, directo y sin relleno. Antes de publicar cambios que cambien lo que ven los usuarios, muéstrale qué cambia y pide su visto bueno.
@@ -44,8 +44,11 @@ Después copia el contenido de `salida/dist/` a la raíz del repo (reemplaza `fo
 
 - Búsqueda por UPC (aunque falte el 0 inicial), código SAP, descripción (sin acentos) y marca → lista de productos de esa marca.
 - Escáner con cámara: usa `BarcodeDetector` si existe y si no, ZXing. Si el UPC está en el catálogo abre la etiqueta; si hay varios SAP muestra la lista; si no está, avisa.
-- Etiqueta con pestañas **Código de barras** / **Foto**, pantalla completa para escanear (giro y mantener pantalla encendida) y Copiar UPC.
-- Fichas técnicas: secciones Pieza, Inner, Caja (corrugado) y Tarima; botón «Ver documento original (PDF)» si existe. En la lista, los productos con ficha llevan la etiqueta FICHA.
+- Producto con pestañas (lista `TABS` en `app_template.html`; para agregar una pestaña: un panel en el HTML y una línea en `TABS`). Siempre abre en **Código**.
+  - **Código:** pantalla completa para escanear (giro y mantener pantalla encendida) y Copiar UPC.
+  - **Ficha técnica:** secciones Pieza, Inner, Caja (corrugado) y Tarima; botón «Ver documento original (PDF)» si existe.
+  - **Foto.**
+- En la lista, los productos con ficha llevan la etiqueta FICHA.
 - Sin internet: el service worker guarda la app, el catálogo y las fichas (internet primero, copia guardada si no hay señal). Las fotos y los PDF de fichas se guardan en la caché `sb-fotos` la primera vez que se ven (decisión de Joel: no se descargan todas).
 - Usuarios: unos 120 representantes de campo con iPhone y Android y poca experiencia técnica. Textos cortos y sencillos.
 
