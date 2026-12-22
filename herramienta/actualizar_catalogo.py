@@ -113,8 +113,7 @@ def main():
         for f in sorted(fotos_src.iterdir()):
             if not f.is_file() or f.suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp', '.heic'):
                 continue
-            k = f.stem.strip().upper()
-            sap = by_key.get(k)
+            sap = fichas_mod.codigo(f.stem, 'FO', by_key)
             if not sap:
                 fotos_rep.append([f.name, 'Sin código SAP en el catálogo']); continue
             if sap in fotos_ok and f.suffix.lower() != '.jpg':

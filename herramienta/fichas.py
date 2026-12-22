@@ -143,6 +143,16 @@ def leer_hoja(ws):
     return f
 
 
+def codigo(nombre, prefijo, by):
+    """Código SAP a partir del nombre de archivo, con o sin prefijo (FT fichas, FO fotos): «FTLK000721», «FT LK000721», «LK000721»."""
+    s = nombre.strip().upper()
+    if s in by:
+        return by[s]
+    if s.startswith(prefijo):
+        return by.get(re.sub(r'^[\s_\-]+', '', s[len(prefijo):]))
+    return None
+
+
 def leer_carpeta(carpeta, catalogo):
     """catalogo: {SAP: upc}. Devuelve (fichas{SAP:datos}, pdfs{SAP:Path}, reporte[[archivo, hoja, sap, resultado, nota]])."""
     by = {s.upper(): s for s in catalogo}
@@ -152,7 +162,7 @@ def leer_carpeta(carpeta, catalogo):
             continue
         ext = p.suffix.lower()
         if ext == '.pdf':
-            sap = by.get(p.stem.strip().upper())
+            sap = codigo(p.stem, 'FT', by)
             if sap:
                 pdfs[sap] = p
             else:
@@ -180,8 +190,8 @@ def leer_carpeta(carpeta, catalogo):
             u = f.pop('upc', None)
             if u and u.lstrip('0') != str(catalogo[sap]).lstrip('0'):
                 nota.append(f'El código de barras de la ficha ({u}) no coincide con el catálogo ({catalogo[sap]})')
-            if p.stem.strip().upper() != sap.upper():
-                nota.append('Nombre de archivo distinto al código SAP')
+            if codigo(p.stem, 'FT', by) != sap:
+                nota.append('Nombre de archivo distinto a FT + código SAP')
             f['sap'] = sap
             fichas[sap] = f
             rep.append([nombre, ws.title, sap, 'Integrada', '; '.join(nota)])

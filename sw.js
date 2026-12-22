@@ -1,5 +1,5 @@
 // Service worker: guarda la app y el catálogo en el teléfono para usarla sin internet.
-const V = 'sb-codigos-202612221232';
+const V = 'sb-codigos-202612221245';
 const FOTOS = 'sb-fotos';
 const SHELL = ['./', './index.html', './catalogo.json', './fichas.json', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './zxing.min.js', './logo-sinax.png', './logo-bekax.png'];
 self.addEventListener('install', e => {
